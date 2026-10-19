@@ -196,14 +196,15 @@ handled by the logging consumer and are intentionally kept separate from the ana
 
 ## Screenshots
 
-The `docs/screenshots` directory is the place for captures of a running instance. Save the
-dashboard capture as `docs/screenshots/dashboard.png` and the SSE output as
-`docs/screenshots/analytics.png`, then replace the placeholder comments below with image links.
+### Dashboard
 
-```markdown
-![Dashboard](docs/screenshots/dashboard.png)
-```
+Live page counters, the five-second window chart and the manual publish controls, captured against
+a running broker.
 
-```markdown
-![Analytics SSE feed](docs/screenshots/analytics.png)
-```
+![Dashboard with live page counters and Kafka Streams chart](docs/screenshots/dashboard.png)
+
+### Live analytics feed
+
+The `/analytics` endpoint streaming one JSON map per second from the `count-store` state store.
+
+![Server-Sent Events feed exposing windowed counts](docs/screenshots/analytics.png)
