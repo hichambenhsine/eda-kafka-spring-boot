@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Real-Time Kafka Streams Analytics - Page Events</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/smoothie/1.35.0/smoothie.min.js"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #060b17;
+            --panel: rgba(15, 24, 42, 0.86);
+            --panel-strong: #0e1728;
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #e6edf7;
+            --muted: #8b9bb4;
+            --p1: #22d3ee;
+            --p2: #f472b6;
+            --accent: #38bdf8;
+            --ok: #34d399;
+            --warn: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.10), transparent 34rem),
+                radial-gradient(circle at 88% 8%, rgba(244, 114, 182, 0.09), transparent 30rem),
+                linear-gradient(160deg, #07101f 0%, var(--bg) 52%, #040812 100%);
+            background-attachment: fixed;
+        }
+
+        .shell {
+            width: min(1280px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 32px 0 28px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: #031018;
+            background: linear-gradient(135deg, #67e8f9, #22d3ee 45%, #f472b6);
+            box-shadow: 0 10px 28px rgba(34, 211, 238, 0.22);
+        }
+
+        .eyebrow {
+            margin: 0 0 4px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(22px, 2.4vw, 30px);
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, var(--p1), #a5b4fc 55%, var(--p2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(10, 18, 33, 0.75);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--warn);
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.12);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .status.live .status-dot {
+            background: var(--ok);
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14); }
+            50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.04); }
+        }
+
+        .lede {
+            margin: 18px 0 22px;
+            max-width: 840px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .lede code {
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: rgba(148, 163, 184, 0.08);
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            position: relative;
+            overflow: hidden;
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(20, 32, 54, 0.92), rgba(10, 18, 33, 0.92));
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+        }
+
+        .stat::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 2px;
+            opacity: 0.9;
+        }
+
+        .stat.p1::after { background: linear-gradient(90deg, var(--p1), transparent 78%); }
+        .stat.p2::after { background: linear-gradient(90deg, var(--p2), transparent 78%); }
+        .stat.total::after { background: linear-gradient(90deg, #a5b4fc, transparent 78%); }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+        }
+
+        .swatch.p1 { background: var(--p1); box-shadow: 0 0 12px rgba(34, 211, 238, 0.55); }
+        .swatch.p2 { background: var(--p2); box-shadow: 0 0 12px rgba(244, 114, 182, 0.5); }
+
+        .stat-value {
+            margin: 0;
+            font-size: 35px;
+            line-height: 1;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        .stat.p1 .stat-value { color: #a5f3fc; }
+        .stat.p2 .stat-value { color: #fbcfe8; }
+        .stat.total .stat-value { color: #e0e7ff; }
+
+        .stat-note {
+            margin: 8px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .panel {
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(19, 30, 51, 0.88), rgba(9, 16, 30, 0.92));
+            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
+        }
+
+        .chart-panel {
+            padding: 20px 22px 14px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 17px;
+            letter-spacing: -0.01em;
+        }
+
+        .muted {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-top: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            margin-top: 4px;
+        }
+
+        #chart {
+            display: block;
+            width: 100%;
+            height: 335px;
+        }
+
+        .chart-fallback {
+            display: grid;
+            place-items: center;
+            height: 335px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            margin-top: 16px;
+            padding: 18px 22px;
+        }
+
+        .actions .copy {
+            min-width: 260px;
+        }
+
+        .actions code {
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: rgba(148, 163, 184, 0.1);
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 17px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: rgba(148, 163, 184, 0.08);
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(34, 211, 238, 0.45);
+            background: rgba(34, 211, 238, 0.10);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .publish-status {
+            margin: 0;
+            max-width: 460px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--muted);
+            text-align: right;
+        }
+
+        .publish-status.ok {
+            color: #a7f3d0;
+        }
+
+        .publish-status.error {
+            color: #fca5a5;
+        }
+
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .chip {
+            padding: 6px 11px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(10, 18, 33, 0.6);
+            font-size: 11px;
+            letter-spacing: 0.02em;
+            color: var(--muted);
+        }
+
+        .chip strong {
+            color: #cbd5e1;
+            font-weight: 650;
+        }
+
+        @media (max-width: 860px) {
+            .shell { width: min(100% - 28px, 1280px); padding-top: 22px; }
+            .stats { grid-template-columns: 1fr 1fr; }
+            .stat.total { grid-column: span 2; }
+            .actions { flex-direction: column; align-items: stretch; }
+            .publish-status { text-align: left; max-width: none; }
+        }
+
+        @media (max-width: 560px) {
+            .topbar { flex-direction: column; }
+            .brand-mark { width: 46px; height: 46px; }
+            .stats { grid-template-columns: 1fr; }
+            .stat.total { grid-column: auto; }
+            #chart { height: 260px; }
+            .buttons { flex-direction: column; }
+            button { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">EDA</div>
+            <div>
+                <p class="eyebrow">Event-Driven Architecture Lab</p>
+                <h1>Real-Time Kafka Streams Analytics <span>Page Events</span></h1>
+            </div>
+        </div>
+        <div id="status" class="status">
+            <span class="status-dot"></span>
+            <span id="status-text">Connecting</span>
+        </div>
+    </header>
+
+    <p class="lede">
+        A concurrent simulator publishes page visits on <code>T3</code>. Kafka Streams keeps a
+        five-second tumbling window in the <code>count-store</code> state store, and this page
+        queries it every second through a Server-Sent Events feed.
+    </p>
+
+    <section class="stats">
+        <article class="stat p1">
+            <p class="stat-label"><i class="swatch p1"></i>Page P1</p>
+            <p id="p1-count" class="stat-value">0</p>
+            <p class="stat-note">visits in the current window</p>
+        </article>
+        <article class="stat p2">
+            <p class="stat-label"><i class="swatch p2"></i>Page P2</p>
+            <p id="p2-count" class="stat-value">0</p>
+            <p class="stat-note">visits in the current window</p>
+        </article>
+        <article class="stat total">
+            <p class="stat-label">All pages</p>
+            <p id="total-count" class="stat-value">0</p>
+            <p class="stat-note">live events, updated <span id="last-update">waiting</span></p>
+        </article>
+    </section>
+
+    <section class="panel chart-panel">
+        <div class="panel-head">
+            <div>
+                <h2>Visits per page</h2>
+                <p class="muted">Five-second tumbling window, events with duration &gt; 100 ms</p>
+            </div>
+            <div class="legend">
+                <span><i class="swatch p1"></i>P1</span>
+                <span><i class="swatch p2"></i>P2</span>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="chart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel actions">
+        <div class="copy">
+            <h2>Imperative flow</h2>
+            <p class="muted">
+                Publish a manual event through the REST controller to <code>T2</code>.
+                The event is logged by the consumer; the live chart is fed by the <code>T3</code> simulator.
+            </p>
+        </div>
+        <div class="buttons">
+            <button type="button" onclick="publish('P1')">
+                <i class="swatch p1"></i>Publish P1 -&gt; T2
+            </button>
+            <button type="button" onclick="publish('P2')">
+                <i class="swatch p2"></i>Publish P2 -&gt; T2
+            </button>
+        </div>
+        <p id="publish-status" class="publish-status">Ready to publish a manual page event.</p>
+    </section>
+
+    <footer>
+        <span class="chip"><strong>T3</strong> simulated traffic</span>
+        <span class="chip"><strong>Kafka Streams</strong> 5 s window</span>
+        <span class="chip"><strong>count-store</strong> interactive query</span>
+        <span class="chip"><strong>SSE</strong> 1 s refresh</span>
+        <span class="chip"><strong>T4</strong> aggregated output</span>
+    </footer>
+</div>
+
+<script>
+    (function () {
+        const P1_COLOR = '#22d3ee';
+        const P2_COLOR = '#f472b6';
+        const element = (id) => document.getElementById(id);
+
+        let chart = null;
+        let p1Series = null;
+        let p2Series = null;
+
+        if (typeof SmoothieChart !== 'undefined') {
+            chart = new SmoothieChart({
+                interpolation: 'linear',
+                millisPerPixel: 48,
+                grid: {
+                    strokeStyle: 'rgba(148, 163, 184, 0.13)',
+                    fillStyle: 'rgba(8, 15, 29, 0.35)',
+                    lineWidth: 1,
+                    millisPerLine: 5000,
+                    verticalSections: 4
+                },
+                labels: {
+                    fillStyle: '#7889a4',
+                    fontSize: 12,
+                    precision: 0
+                },
+                timestampFormatter: (date) => date.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }),
+                horizontalLines: [
+                    {value: 0, color: 'rgba(148, 163, 184, 0.28)', lineWidth: 1}
+                ],
+                minValue: 0,
+                maxValueScale: 1.2,
+                tooltip: true,
+                responsive: true
+            });
+
+            p1Series = new TimeSeries();
+            p2Series = new TimeSeries();
+            chart.addTimeSeries(p1Series, {
+                strokeStyle: P1_COLOR,
+                fillStyle: 'rgba(34, 211, 238, 0.10)',
+                lineWidth: 2
+            });
+            chart.addTimeSeries(p2Series, {
+                strokeStyle: P2_COLOR,
+                fillStyle: 'rgba(244, 114, 182, 0.09)',
+                lineWidth: 2
+            });
+            chart.streamTo(element('chart'), 1000);
+        } else {
+            element('chart').outerHTML = '<div class="chart-fallback">Chart library could not be loaded.</div>';
+        }
+
+        function parseCounts(raw) {
+            try {
+                return JSON.parse(raw);
+            } catch (ignore) {
+                const parsed = {};
+                const pattern = /([A-Za-z0-9_-]+)\s*=\s*(\d+)/g;
+                let match;
+                while ((match = pattern.exec(raw)) !== null) {
+                    parsed[match[1]] = Number(match[2]);
+                }
+                return parsed;
+            }
+        }
+
+        function setStatus(live, text) {
+            const status = element('status');
+            status.classList.toggle('live', live);
+            element('status-text').textContent = text;
+        }
+
+        function updateCounters(raw) {
+            const counts = parseCounts(raw);
+            const p1 = Number(counts.P1 || 0);
+            const p2 = Number(counts.P2 || 0);
+            const now = Date.now();
+
+            if (p1Series && p2Series) {
+                p1Series.append(now, p1);
+                p2Series.append(now, p2);
+            }
+
+            element('p1-count').textContent = p1;
+            element('p2-count').textContent = p2;
+            element('total-count').textContent = p1 + p2;
+            element('last-update').textContent = new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            setStatus(true, 'Live');
+        }
+
+        const source = new EventSource('/analytics');
+        source.onopen = () => setStatus(true, 'Live');
+        source.onmessage = (event) => updateCounters(event.data);
+        source.onerror = () => setStatus(false, 'Reconnecting');
+
+        async function publish(page) {
+            const output = element('publish-status');
+            output.classList.remove('ok', 'error');
+            output.textContent = 'Publishing ' + page + ' to T2...';
+            try {
+                const response = await fetch('/publish?name=' + encodeURIComponent(page) + '&topic=T2');
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                output.textContent = await response.text();
+                output.classList.add('ok');
+            } catch (error) {
+                output.textContent = 'Publish failed: ' + error.message;
+                output.classList.add('error');
+            }
+        }
+
+        window.publish = publish;
+    })();
+</script>
+</body>
+</html>
