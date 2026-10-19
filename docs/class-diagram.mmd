@@ -1,0 +1,66 @@
+classDiagram
+    direction LR
+
+    class EdaKafkaSpringBootApplication {
+        +main(String[] args) void
+    }
+
+    class PageEvent {
+        <<record>>
+        +String name
+        +String user
+        +Date date
+        +long duration
+    }
+
+    class PageEventSerde {
+        +Serializer serializer()
+        +Deserializer deserializer()
+    }
+
+    class PageEventService {
+        <<service>>
+        +String COUNT_STORE
+        +Duration WINDOW_SIZE
+        +long MIN_DURATION_MS
+        +List PAGES
+        +Consumer pageEventConsumer()
+        +Supplier pageEventSupplier()
+        +Function kStreamAnalytics()
+        +Serde pageEventSerde()
+        +KStream analyze(KStream events)
+    }
+
+    class PageEventController {
+        <<rest>>
+        +String publish(String name, String topic)
+        +Flux analytics()
+    }
+
+    class StreamBridge {
+        <<interface>>
+        +boolean send(String destination, Object payload)
+    }
+
+    class InteractiveQueryService {
+        <<interface>>
+        +Object getQueryableStore(String storeName, QueryableStoreType type)
+    }
+
+    class Serde {
+        <<interface>>
+        +Serializer serializer()
+        +Deserializer deserializer()
+    }
+
+    EdaKafkaSpringBootApplication --> PageEventService : scans
+    EdaKafkaSpringBootApplication --> PageEventController : scans
+    PageEventService ..> PageEvent : creates and consumes
+    PageEventService ..> PageEventSerde : uses
+    PageEventSerde ..|> Serde : implements
+    PageEventController --> StreamBridge : publishes to T2
+    PageEventController --> InteractiveQueryService : queries count-store
+    PageEventController ..> PageEvent : creates
+    PageEventController ..> PageEventService : reads constants from
+
+    note for PageEventService "Topology: filter duration > 100, key by page name, 5 s tumbling window, count, materialize count-store, emit to T4"
