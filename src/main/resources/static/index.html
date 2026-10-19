@@ -7,18 +7,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/smoothie/1.35.0/smoothie.min.js"></script>
     <style>
         :root {
-            color-scheme: dark;
-            --bg: #060b17;
-            --panel: rgba(15, 24, 42, 0.86);
-            --panel-strong: #0e1728;
-            --border: rgba(148, 163, 184, 0.16);
-            --text: #e6edf7;
-            --muted: #8b9bb4;
-            --p1: #22d3ee;
-            --p2: #f472b6;
-            --accent: #38bdf8;
-            --ok: #34d399;
-            --warn: #fbbf24;
+            color-scheme: light;
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-soft: #334155;
+            --muted: #64748b;
+            --p1: #0e7490;
+            --p2: #be185d;
+            --p1-soft: #ecfeff;
+            --p2-soft: #fdf2f8;
+            --accent: #4f46e5;
+            --ok: #059669;
+            --warn: #d97706;
         }
 
         * {
@@ -31,16 +35,16 @@
             color: var(--text);
             font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
             background:
-                radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.10), transparent 34rem),
-                radial-gradient(circle at 88% 8%, rgba(244, 114, 182, 0.09), transparent 30rem),
-                linear-gradient(160deg, #07101f 0%, var(--bg) 52%, #040812 100%);
+                radial-gradient(circle at 8% -10%, rgba(14, 116, 144, 0.10), transparent 36rem),
+                radial-gradient(circle at 94% 0%, rgba(190, 24, 93, 0.08), transparent 30rem),
+                linear-gradient(180deg, #fbfdff 0%, var(--bg) 48%, #eef3f9 100%);
             background-attachment: fixed;
         }
 
         .shell {
-            width: min(1280px, calc(100% - 48px));
+            width: min(1220px, calc(100% - 48px));
             margin: 0 auto;
-            padding: 32px 0 28px;
+            padding: 36px 0 30px;
         }
 
         .topbar {
@@ -65,9 +69,9 @@
             font-size: 13px;
             font-weight: 800;
             letter-spacing: 0.14em;
-            color: #031018;
-            background: linear-gradient(135deg, #67e8f9, #22d3ee 45%, #f472b6);
-            box-shadow: 0 10px 28px rgba(34, 211, 238, 0.22);
+            color: #ffffff;
+            background: linear-gradient(135deg, #0e7490, #0891b2 48%, #db2777);
+            box-shadow: 0 12px 26px rgba(8, 145, 178, 0.22);
         }
 
         .eyebrow {
@@ -84,10 +88,11 @@
             font-size: clamp(22px, 2.4vw, 30px);
             line-height: 1.2;
             letter-spacing: -0.02em;
+            color: var(--text);
         }
 
         h1 span {
-            background: linear-gradient(90deg, var(--p1), #a5b4fc 55%, var(--p2));
+            background: linear-gradient(90deg, var(--p1), #4338ca 55%, var(--p2));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -100,7 +105,8 @@
             padding: 9px 14px;
             border: 1px solid var(--border);
             border-radius: 999px;
-            background: rgba(10, 18, 33, 0.75);
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.03em;
@@ -113,35 +119,41 @@
             height: 8px;
             border-radius: 50%;
             background: var(--warn);
-            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.12);
+            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.12);
             transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .status.live {
+            color: #047857;
+            border-color: #a7f3d0;
+            background: #f0fdf9;
         }
 
         .status.live .status-dot {
             background: var(--ok);
-            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14);
             animation: pulse 2s infinite;
         }
 
         @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14); }
-            50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.04); }
+            0%, 100% { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14); }
+            50% { box-shadow: 0 0 0 7px rgba(5, 150, 105, 0.04); }
         }
 
         .lede {
-            margin: 18px 0 22px;
-            max-width: 840px;
+            margin: 20px 0 24px;
+            max-width: 860px;
             font-size: 14px;
-            line-height: 1.6;
-            color: var(--muted);
+            line-height: 1.65;
+            color: var(--text-soft);
         }
 
         .lede code {
             padding: 2px 6px;
             border: 1px solid var(--border);
             border-radius: 6px;
-            background: rgba(148, 163, 184, 0.08);
-            color: #cbd5e1;
+            background: var(--surface-soft);
+            color: var(--text-soft);
             font-size: 12px;
         }
 
@@ -155,30 +167,29 @@
         .stat {
             position: relative;
             overflow: hidden;
-            padding: 18px 20px;
+            padding: 20px 22px;
             border: 1px solid var(--border);
             border-radius: 18px;
-            background: linear-gradient(180deg, rgba(20, 32, 54, 0.92), rgba(10, 18, 33, 0.92));
-            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+            background: var(--surface);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
         }
 
         .stat::after {
             content: "";
             position: absolute;
             inset: 0 0 auto;
-            height: 2px;
-            opacity: 0.9;
+            height: 3px;
         }
 
-        .stat.p1::after { background: linear-gradient(90deg, var(--p1), transparent 78%); }
-        .stat.p2::after { background: linear-gradient(90deg, var(--p2), transparent 78%); }
-        .stat.total::after { background: linear-gradient(90deg, #a5b4fc, transparent 78%); }
+        .stat.p1::after { background: linear-gradient(90deg, var(--p1), rgba(14, 116, 144, 0.06) 85%); }
+        .stat.p2::after { background: linear-gradient(90deg, var(--p2), rgba(190, 24, 93, 0.06) 85%); }
+        .stat.total::after { background: linear-gradient(90deg, var(--accent), rgba(79, 70, 229, 0.06) 85%); }
 
         .stat-label {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 0.08em;
@@ -191,26 +202,28 @@
             width: 9px;
             height: 9px;
             border-radius: 3px;
+            flex: none;
         }
 
-        .swatch.p1 { background: var(--p1); box-shadow: 0 0 12px rgba(34, 211, 238, 0.55); }
-        .swatch.p2 { background: var(--p2); box-shadow: 0 0 12px rgba(244, 114, 182, 0.5); }
+        .swatch.p1 { background: var(--p1); box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.12); }
+        .swatch.p2 { background: var(--p2); box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.10); }
 
         .stat-value {
             margin: 0;
-            font-size: 35px;
+            font-size: 38px;
             line-height: 1;
             font-weight: 750;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
+            transition: color 0.2s ease;
         }
 
-        .stat.p1 .stat-value { color: #a5f3fc; }
-        .stat.p2 .stat-value { color: #fbcfe8; }
-        .stat.total .stat-value { color: #e0e7ff; }
+        .stat.p1 .stat-value { color: var(--p1); }
+        .stat.p2 .stat-value { color: var(--p2); }
+        .stat.total .stat-value { color: var(--accent); }
 
         .stat-note {
-            margin: 8px 0 0;
+            margin: 9px 0 0;
             font-size: 12px;
             color: var(--muted);
         }
@@ -218,12 +231,12 @@
         .panel {
             border: 1px solid var(--border);
             border-radius: 20px;
-            background: linear-gradient(180deg, rgba(19, 30, 51, 0.88), rgba(9, 16, 30, 0.92));
-            box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
+            background: var(--surface);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
         }
 
         .chart-panel {
-            padding: 20px 22px 14px;
+            padding: 22px 24px 16px;
         }
 
         .panel-head {
@@ -231,40 +244,50 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 18px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         h2 {
             margin: 0;
             font-size: 17px;
             letter-spacing: -0.01em;
+            color: var(--text);
         }
 
         .muted {
             margin: 5px 0 0;
             font-size: 12px;
+            line-height: 1.5;
             color: var(--muted);
         }
 
         .legend {
             display: flex;
             align-items: center;
-            gap: 18px;
-            padding-top: 4px;
+            gap: 8px;
+            padding-top: 2px;
             font-size: 12px;
             font-weight: 600;
-            color: #cbd5e1;
+            color: var(--text-soft);
         }
 
         .legend span {
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface-soft);
         }
 
         .chart-wrap {
             position: relative;
-            margin-top: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
         }
 
         #chart {
@@ -282,23 +305,29 @@
         }
 
         .actions {
+            margin-top: 16px;
+            padding: 22px 24px;
+        }
+
+        .action-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 22px;
-            margin-top: 16px;
-            padding: 18px 22px;
+            gap: 24px;
+            flex-wrap: wrap;
         }
 
         .actions .copy {
             min-width: 260px;
+            max-width: 620px;
         }
 
         .actions code {
             padding: 1px 5px;
+            border: 1px solid var(--border);
             border-radius: 5px;
-            background: rgba(148, 163, 184, 0.1);
-            color: #cbd5e1;
+            background: var(--surface-soft);
+            color: var(--text-soft);
             font-size: 12px;
         }
 
@@ -306,6 +335,7 @@
             display: flex;
             gap: 10px;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
 
         button {
@@ -314,41 +344,63 @@
             gap: 9px;
             padding: 11px 17px;
             border-radius: 11px;
-            border: 1px solid var(--border);
-            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
             color: var(--text);
             font: inherit;
             font-size: 13px;
             font-weight: 650;
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
 
         button:hover {
             transform: translateY(-1px);
-            border-color: rgba(34, 211, 238, 0.45);
-            background: rgba(34, 211, 238, 0.10);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
         }
 
         button:active {
             transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
         }
 
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        button.p1 {
+            background: var(--p1-soft);
+            border-color: #bae6fd;
+            color: #155e75;
+        }
+
+        button.p1:hover { background: #cffafe; border-color: #67e8f9; }
+
+        button.p2 {
+            background: var(--p2-soft);
+            border-color: #fbcfe8;
+            color: #9d174d;
+        }
+
+        button.p2:hover { background: #fce7f3; border-color: #f9a8d4; }
+
         .publish-status {
-            margin: 0;
-            max-width: 460px;
+            margin: 16px 0 0;
+            padding-top: 13px;
+            border-top: 1px dashed var(--border);
             font-size: 12px;
             line-height: 1.5;
             color: var(--muted);
-            text-align: right;
         }
 
         .publish-status.ok {
-            color: #a7f3d0;
+            color: #047857;
         }
 
         .publish-status.error {
-            color: #fca5a5;
+            color: #b91c1c;
         }
 
         footer {
@@ -362,23 +414,24 @@
             padding: 6px 11px;
             border: 1px solid var(--border);
             border-radius: 999px;
-            background: rgba(10, 18, 33, 0.6);
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
             font-size: 11px;
             letter-spacing: 0.02em;
             color: var(--muted);
         }
 
         .chip strong {
-            color: #cbd5e1;
+            color: var(--text-soft);
             font-weight: 650;
         }
 
         @media (max-width: 860px) {
-            .shell { width: min(100% - 28px, 1280px); padding-top: 22px; }
+            .shell { width: min(100% - 28px, 1220px); padding-top: 24px; }
             .stats { grid-template-columns: 1fr 1fr; }
             .stat.total { grid-column: span 2; }
-            .actions { flex-direction: column; align-items: stretch; }
-            .publish-status { text-align: left; max-width: none; }
+            .action-head { align-items: flex-start; }
+            .publish-status { max-width: none; }
         }
 
         @media (max-width: 560px) {
@@ -387,8 +440,13 @@
             .stats { grid-template-columns: 1fr; }
             .stat.total { grid-column: auto; }
             #chart { height: 260px; }
-            .buttons { flex-direction: column; }
+            .buttons { flex-direction: column; width: 100%; }
             button { justify-content: center; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .status.live .status-dot { animation: none; }
+            button { transition: none; }
         }
     </style>
 </head>
@@ -449,20 +507,22 @@
     </section>
 
     <section class="panel actions">
-        <div class="copy">
-            <h2>Imperative flow</h2>
-            <p class="muted">
-                Publish a manual event through the REST controller to <code>T2</code>.
-                The event is logged by the consumer; the live chart is fed by the <code>T3</code> simulator.
-            </p>
-        </div>
-        <div class="buttons">
-            <button type="button" onclick="publish('P1')">
-                <i class="swatch p1"></i>Publish P1 -&gt; T2
-            </button>
-            <button type="button" onclick="publish('P2')">
-                <i class="swatch p2"></i>Publish P2 -&gt; T2
-            </button>
+        <div class="action-head">
+            <div class="copy">
+                <h2>Imperative flow</h2>
+                <p class="muted">
+                    Publish a manual event through the REST controller to <code>T2</code>.
+                    The event is logged by the consumer; the live chart is fed by the <code>T3</code> simulator.
+                </p>
+            </div>
+            <div class="buttons">
+                <button type="button" class="p1" onclick="publish('P1')">
+                    <i class="swatch p1"></i>Publish P1 -&gt; T2
+                </button>
+                <button type="button" class="p2" onclick="publish('P2')">
+                    <i class="swatch p2"></i>Publish P2 -&gt; T2
+                </button>
+            </div>
         </div>
         <p id="publish-status" class="publish-status">Ready to publish a manual page event.</p>
     </section>
@@ -478,8 +538,8 @@
 
 <script>
     (function () {
-        const P1_COLOR = '#22d3ee';
-        const P2_COLOR = '#f472b6';
+        const P1_COLOR = '#0891b2';
+        const P2_COLOR = '#db2777';
         const element = (id) => document.getElementById(id);
 
         let chart = null;
@@ -491,14 +551,14 @@
                 interpolation: 'linear',
                 millisPerPixel: 48,
                 grid: {
-                    strokeStyle: 'rgba(148, 163, 184, 0.13)',
-                    fillStyle: 'rgba(8, 15, 29, 0.35)',
+                    strokeStyle: 'rgba(100, 116, 139, 0.14)',
+                    fillStyle: '#ffffff',
                     lineWidth: 1,
                     millisPerLine: 5000,
                     verticalSections: 4
                 },
                 labels: {
-                    fillStyle: '#7889a4',
+                    fillStyle: '#64748b',
                     fontSize: 12,
                     precision: 0
                 },
@@ -508,7 +568,7 @@
                     second: '2-digit'
                 }),
                 horizontalLines: [
-                    {value: 0, color: 'rgba(148, 163, 184, 0.28)', lineWidth: 1}
+                    {value: 0, color: 'rgba(100, 116, 139, 0.25)', lineWidth: 1}
                 ],
                 minValue: 0,
                 maxValueScale: 1.2,
@@ -520,12 +580,12 @@
             p2Series = new TimeSeries();
             chart.addTimeSeries(p1Series, {
                 strokeStyle: P1_COLOR,
-                fillStyle: 'rgba(34, 211, 238, 0.10)',
+                fillStyle: 'rgba(8, 145, 178, 0.12)',
                 lineWidth: 2
             });
             chart.addTimeSeries(p2Series, {
                 strokeStyle: P2_COLOR,
-                fillStyle: 'rgba(244, 114, 182, 0.09)',
+                fillStyle: 'rgba(219, 39, 119, 0.10)',
                 lineWidth: 2
             });
             chart.streamTo(element('chart'), 1000);
